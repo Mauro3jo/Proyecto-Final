@@ -2,11 +2,11 @@
 
 The tests load only local vendored JavaScript in a fresh headless Chromium-compatible browser; all page network requests are blocked. No ASP.NET host, database, credentials or deployment is required.
 
-Requirements: Node 24, Playwright 1.62.1 (available via `NODE_PATH` or local `node_modules`), and an installed compatible browser. Optionally set `BROWSER_EXECUTABLE` to the browser executable; otherwise Playwright uses its installed Chromium.
+Requirements: Node 24 and the isolated, locked Playwright 1.62.1 test dependency. Install it with `npm ci --prefix tests --ignore-scripts`, then set `BROWSER_EXECUTABLE` to an installed Chromium-compatible browser if available; otherwise install the Playwright Chromium browser from the tests directory. The CI workflow checks out only `wwwroot/` and `tests/`, prefers a runner-installed browser, and falls back to the official Playwright Chromium installer.
 
 ```powershell
 $env:BROWSER_EXECUTABLE = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-node --test tests/frontend-security.cjs
+npm --prefix tests test
 ```
 
 The tests check both source and minified JavaScript independently, including normal, malformed and bounded long URL inputs, jQuery Unobtrusive required/email validation and selection of an element whose hash includes a literal backslash and other existing escaped punctuation.
