@@ -1,0 +1,43 @@
+name: Frontend security regression
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /wwwroot/
+            /tests/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install isolated test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run frontend regression tests
+        run: |
+          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$candidate" >/dev/null 2>&1; then
+              export BROWSER_EXECUTABLE="$(command -v "$candidate")"
+              break
+            fi
+          done
+          if [ -z "${BROWSER_EXECUTABLE:-}" ]; then
+            npx --no-install playwright install --with-deps chromium
+          fi
+          npm test

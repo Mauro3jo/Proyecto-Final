@@ -1,0 +1,14 @@
+{
+  "name": "proyecto-final-frontend-security-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test frontend-security.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
